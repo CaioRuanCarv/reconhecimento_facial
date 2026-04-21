@@ -1,0 +1,39 @@
+services:
+  api:
+    build: .
+    container_name: face_auth_api
+    env_file:
+      - .env
+    ports:
+      - "8000:8000"
+    depends_on:
+      - mysql
+      - redis
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.4
+    container_name: face_auth_mysql
+    environment:
+      MYSQL_DATABASE: face_auth
+      MYSQL_USER: face_auth
+      MYSQL_PASSWORD: face_auth
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    command: >
+      --character-set-server=utf8mb4
+      --collation-server=utf8mb4_0900_ai_ci
+    volumes:
+      - mysql_data:/var/lib/mysql
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: face_auth_redis
+    ports:
+      - "6379:6379"
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
